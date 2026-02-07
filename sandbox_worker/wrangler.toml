@@ -1,0 +1,27 @@
+# imagination_canvas/sandbox_worker/wrangler.toml
+
+name = "imagination-canvas-sandbox"
+main = "src/index.ts"
+compatibility_date = "2024-01-26"
+
+
+# This section is crucial. It defines the Durable Object class.
+# The `class_name` must match the exported class in your code.
+# The `script_name` points back to this worker.
+[durable_objects]
+bindings = [
+  { name = "AGENT_SANDBOX", class_name = "AgentSandbox" }
+]
+
+# Bind a D1 database for Durable Object state (required on free plan)
+[[d1_databases]]
+binding = "DO_STATE" # This binding name can be anything, but "DO_STATE" is descriptive
+database_name = "imagination_canvas_do_state" # A unique name for your D1 database
+database_id = "" # Leave this empty, Wrangler will fill it on first deploy
+
+[[migrations]]
+tag = "v1"
+# Add a new_sqlite_classes migration to link the Durable Object to D1
+# The database_name here should match the database_name in [[d1_databases]]
+new_sqlite_classes = ["AgentSandbox"]
+
